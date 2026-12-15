@@ -11,29 +11,50 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#4b2a63;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-body{background:linear-gradient(#ffd9ef,#e6f3ff 70%,#d8f5d0);min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom))}
-h1{margin:8px 0 24px;text-align:center;font-weight:400;font-size:clamp(34px,6vw,60px);color:#ff5fa2;text-shadow:0 4px 0 #fff}
+body{background:linear-gradient(#ffd9ef,#e6f3ff 70%,#d8f5d0);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) clamp(12px,3vw,24px) calc(24px + env(safe-area-inset-bottom))}
+h1{margin:4px 0 clamp(14px,3vh,24px);text-align:center;font-weight:400;font-size:clamp(30px,min(7vw,7vh),56px);color:#ff5fa2;text-shadow:0 4px 0 #fff}
 h1 span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,42vw),1fr));gap:clamp(20px,4vw,40px);max-width:1200px;margin:0 auto}
-.book{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;border-radius:14px 26px 26px 14px;padding:22px 20px 22px 34px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 0 #0000001f,0 18px 30px #4b2a6322;transition:transform .2s;overflow:hidden}
-.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:#0000001a;border-right:3px solid #ffffff66}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2.6vw,28px);max-width:1100px;margin:0 auto}
+@media (orientation:landscape){.shelf{max-width:min(1100px,calc(125vh - 180px))}}
+.book{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;aspect-ratio:3/4;border-radius:10px 18px 18px 10px;padding:10% 6% 9% 12%;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 0 #0000001f,0 12px 22px #4b2a6322;transition:transform .2s;overflow:hidden}
+@media (orientation:landscape){.book{aspect-ratio:5/4}}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:#0000001a;border-right:2px solid #ffffff66}
 .book:active{transform:scale(.94) rotate(-2deg)}
-.book .big{white-space:nowrap;font-size:clamp(40px,7.5vw,84px);line-height:1;text-align:center;color:#fff;text-shadow:0 5px 0 #0002;margin-top:10%}
-.book .t{font-size:clamp(22px,3.6vw,34px);line-height:1.2;text-align:center}
-.book .s{font-size:clamp(16px,2.4vw,22px);text-align:center;opacity:.8}
-.book .new{position:absolute;top:12px;right:12px;background:#ff5fa2;color:#fff;border-radius:99px;padding:4px 12px;font-size:16px}
-.soon{aspect-ratio:3/4;border:5px dashed #ffffffcc;border-radius:26px;display:grid;place-items:center;font-size:clamp(20px,3vw,28px);color:#a37fbf;text-align:center;padding:20px}
+.book .big{white-space:nowrap;font-size:clamp(30px,min(9vw,7vh),76px);line-height:1;text-align:center;color:#fff;text-shadow:0 4px 0 #0002;margin-top:4%}
+.book .t{font-size:clamp(15px,min(4.2vw,3.6vh),32px);line-height:1.15;text-align:center;word-break:keep-all}
+.book .s{font-size:clamp(12px,min(3vw,2.4vh),20px);text-align:center;opacity:.8;margin-top:2px}
+.book .lk{position:absolute;top:6%;right:6%;font-size:clamp(13px,min(3.4vw,2.8vh),24px);opacity:.85}
+.book.empty{opacity:.6}
+.hint{text-align:center;margin:22px 0 0;font-size:clamp(14px,2.2vw,20px);color:#a37fbf}
 </style></head><body>
 <h1><span>📚</span> 동화책장</h1>
 <div class="shelf" id="shelf"></div>
-<script src="books.js"></script>
+<p class="hint" id="hint" hidden>🔒 책장은 부모님 열쇠로 한 번 열면 이 기기에서 계속 열려요</p>
+<script src="topics.js"></script>
+<script src="family/lock.js"></script>
 <script>
-const shelf=document.getElementById('shelf');
-shelf.innerHTML=BOOKS.map((b,i)=>`<a class="book" href="books/${b.id}/" style="--c1:${b.c1};--c2:${b.c2};--ink:${b.ink}">
- ${i===BOOKS.length-1?'<span class="new">새 책</span>':''}<div class="big">${b.big}</div><div><div class="t">${b.title}</div><div class="s">${b.sub}</div></div></a>`).join('')
- +'<a class="book" href="family/" style="--c1:#ffb86b;--c2:#fff0c9;--ink:#7a4a1a"><div class="big">🔐</div><div><div class="t">우리 가족 책</div><div class="s">부모님 열쇠로 열어요</div></div></a>'
- +'<div class="soon">다음 동화가<br>곧 와요 ✨</div>';
+// 첫 화면: 주제별 잠금 책장 (한 줄에 3개). 책 목록은 잠긴 family/shelf.json 안에만 있어요.
+const shelf = document.getElementById('shelf');
+const card = (t, n) => `<a class="book${n === 0 ? ' empty' : ''}" href="family/?t=${t.id}" style="--c1:${t.c1};--c2:${t.c2};--ink:${t.ink}">
+  <span class="lk">${n == null ? '🔒' : ''}</span><div class="big">${t.big}</div><div><div class="t">${t.name}</div><div class="s">${n == null ? '' : n ? n + '권' : '곧 와요'}</div></div></a>`;
+function draw(counts) {
+  const list = TOPICS.slice();
+  if (counts && counts.etc) list.push(TOPIC_ETC);
+  shelf.innerHTML = list.map(t => card(t, counts ? (counts[t.id] || 0) : null)).join('');
+  document.getElementById('hint').hidden = !!counts;
+}
+draw(null);
+(async () => {
+  try {
+    const priv = await FamilyLock.remembered(); if (!priv) return;
+    const r = await fetch('family/shelf.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const books = JSON.parse(await FamilyLock.open(priv, await r.json()));
+    const ids = new Set(TOPICS.map(t => t.id)), counts = {};
+    books.forEach(b => { const k = ids.has(b.topic) ? b.topic : 'etc'; counts[k] = (counts[k] || 0) + 1; });
+    draw(counts);
+  } catch (e) {}
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body></html>

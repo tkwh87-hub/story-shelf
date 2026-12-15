@@ -9,20 +9,20 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#4b2a63;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-body{background:linear-gradient(#fff0c9,#ffd9ef 60%,#e6f3ff);min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom))}
-h1{margin:8px 0 24px;text-align:center;font-weight:400;font-size:clamp(32px,6vw,56px);color:#ff8a3d;text-shadow:0 4px 0 #fff}
+body{background:linear-gradient(#fff0c9,#ffd9ef 60%,#e6f3ff);min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) clamp(12px,3vw,24px) calc(30px + env(safe-area-inset-bottom))}
+h1{margin:8px 64px 24px;word-break:keep-all;text-align:center;font-weight:400;font-size:clamp(32px,6vw,56px);color:#ff8a3d;text-shadow:0 4px 0 #fff}
 .top{position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none}
 .top>*{pointer-events:auto}
 .ic{width:62px;height:62px;border:0;border-radius:50%;background:#fff;box-shadow:0 5px 0 #0001;font-size:30px;display:grid;place-items:center;text-decoration:none;color:inherit}
 #lockBtn{font-size:22px;opacity:.55;position:relative;overflow:hidden}
 #lockBtn i{position:absolute;left:0;bottom:0;height:100%;width:0;background:#ff5fa244}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,42vw),1fr));gap:clamp(20px,4vw,40px);max-width:1200px;margin:0 auto}
-.book{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;border-radius:14px 26px 26px 14px;padding:22px 20px 22px 34px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 0 #0000001f,0 18px 30px #4b2a6322;transition:transform .2s;overflow:hidden}
-.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:#0000001a;border-right:3px solid #ffffff66}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2.6vw,28px);max-width:1100px;margin:0 auto}
+.book{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;aspect-ratio:3/4;border-radius:10px 18px 18px 10px;padding:10% 6% 9% 12%;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 0 #0000001f,0 12px 22px #4b2a6322;transition:transform .2s;overflow:hidden}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:#0000001a;border-right:2px solid #ffffff66}
 .book:active{transform:scale(.94) rotate(-2deg)}
-.book .big{white-space:nowrap;font-size:clamp(40px,7.5vw,84px);line-height:1;text-align:center;color:#fff;text-shadow:0 5px 0 #0002;margin-top:10%}
-.book .t{font-size:clamp(22px,3.6vw,34px);line-height:1.2;text-align:center}
-.book .s{font-size:clamp(16px,2.4vw,22px);text-align:center;opacity:.8}
+.book .big{white-space:nowrap;font-size:clamp(28px,min(9vw,8vh),76px);line-height:1;text-align:center;color:#fff;text-shadow:0 4px 0 #0002;margin-top:4%}
+.book .t{font-size:clamp(14px,min(4vw,3.4vh),30px);line-height:1.15;text-align:center;word-break:keep-all}
+.book .s{font-size:clamp(11px,min(2.8vw,2.4vh),20px);text-align:center;opacity:.8;margin-top:2px}
 .box{max-width:520px;margin:6vh auto 0;background:#fffc;border-radius:28px;padding:28px;text-align:center;font-size:22px;line-height:1.5;box-shadow:0 10px 30px #4b2a6322}
 .box input[type=password]{width:100%;font:inherit;font-size:24px;padding:14px 18px;border:3px solid #ffc2df;border-radius:16px;margin:14px 0 8px;text-align:center;user-select:text;-webkit-user-select:text}
 .box label{font-size:18px;display:block;margin:6px 0 14px}
@@ -33,8 +33,8 @@ h1{margin:8px 0 24px;text-align:center;font-weight:400;font-size:clamp(32px,6vw,
 .small a{color:inherit}
 [hidden]{display:none!important}
 </style></head><body>
-<div class="top"><a class="ic" href="../" aria-label="책장으로">🏠</a><button class="ic" id="lockBtn" hidden aria-label="잠그기 (꾹 누르기)">🔒<i></i></button></div>
-<h1>🔐 우리 가족 책</h1>
+<div class="top"><a class="ic" href="../" aria-label="첫 화면으로" onclick="sessionStorage.removeItem('topic')">🏠</a><button class="ic" id="lockBtn" hidden aria-label="잠그기 (꾹 누르기)">🔒<i></i></button></div>
+<h1 id="title">🔐 우리 가족 책</h1>
 <div id="wait" class="box">여는 중…</div>
 <div id="setup" class="box" hidden>아직 열쇠가 없어요.<br>부모님이 먼저 열쇠를 만들어 주세요.<div class="small"><a href="setup.html">부모님용 열쇠 만들기 →</a></div></div>
 <form id="login" class="box" hidden autocomplete="off">
@@ -44,10 +44,17 @@ h1{margin:8px 0 24px;text-align:center;font-weight:400;font-size:clamp(32px,6vw,
   <div class="msg" id="msg"></div>
   <button class="btn" id="go">열기</button>
 </form>
-<div id="empty" class="box" hidden>아직 가족 책이 없어요.<br>곧 만들어 올게요 ✨</div>
+<div id="empty" class="box" hidden>아직 이 책장엔 책이 없어요.<br>곧 만들어 올게요 ✨</div>
 <div class="shelf" id="shelf"></div>
+<script src="../topics.js"></script>
 <script src="lock.js"></script>
 <script>
+// 주제 책장: ?t=<주제id>. 동화 속 🏠(./)로 돌아오면 마지막 주제로, 없으면 첫 화면으로.
+const T = new URLSearchParams(location.search).get('t') || sessionStorage.getItem('topic');
+const TOPIC = (window.TOPICS || []).concat(window.TOPIC_ETC || []).find(x => x.id === T);
+if (!TOPIC) location.replace('../');
+else { sessionStorage.setItem('topic', TOPIC.id); document.title = TOPIC.name; document.getElementById('title').textContent = '🔐 ' + TOPIC.name; }
+const inTopic = b => TOPIC.id === 'etc' ? !TOPICS.some(x => x.id === b.topic) : b.topic === TOPIC.id;
 const $ = id => document.getElementById(id);
 const show = id => ['wait', 'setup', 'login', 'empty'].forEach(k => $(k).hidden = k !== id);
 const get = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -57,6 +64,7 @@ async function showShelf(priv) {
   const box = await get('shelf.json');
   if (!box) { show('empty'); $('lockBtn').hidden = false; return true; }
   let list; try { list = JSON.parse(await FamilyLock.open(priv, box)); } catch (e) { return false; }
+  list = list.filter(inTopic);
   show(null); $('lockBtn').hidden = false;
   if (!list.length) show('empty');
   $('shelf').innerHTML = list.map(b => `<a class="book" href="read.html?b=${encodeURIComponent(b.id)}" style="--c1:${b.c1};--c2:${b.c2};--ink:${b.ink}">
@@ -86,7 +94,7 @@ const lb = $('lockBtn'), bar = lb.querySelector('i');
 const tick = () => { const p = Math.min(1, (Date.now() - t0) / 2000); bar.style.width = p * 100 + '%'; if (p >= 1) { FamilyLock.forget().then(() => location.reload()); return; } raf = requestAnimationFrame(tick); };
 lb.addEventListener('pointerdown', () => { t0 = Date.now(); raf = requestAnimationFrame(tick); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => lb.addEventListener(ev, () => { cancelAnimationFrame(raf); bar.style.width = 0; }));
-start();
+if (TOPIC) start();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' });
 </script>
 </body></html>
