@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>가족 책 열쇠 만들기 (부모님용)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.6 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#3a2a4a;background:#fff7fb;padding:24px}
+main{max-width:560px;margin:0 auto;background:#fff;border-radius:20px;padding:26px;box-shadow:0 6px 24px #4b2a6318}
+h1{font-size:26px;margin:0 0 6px}
+ol{padding-left:22px}
+input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid #f3c1da;border-radius:12px;margin:6px 0 12px}
+button{font:inherit;font-size:20px;border:0;border-radius:99px;padding:12px 28px;background:#ff5fa2;color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+.warn{background:#fff1d6;border-radius:12px;padding:12px 14px;font-size:16px}
+.msg{color:#d63a6f;min-height:1.6em}
+textarea{width:100%;height:150px;font:13px/1.4 monospace;border:2px solid #c9e6ff;border-radius:12px;padding:10px;word-break:break-all}
+.ok{background:#e6f8e6;border-radius:12px;padding:14px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>🔑 가족 책 열쇠 만들기</h1>
+<p>부모님만 쓰는 화면이에요. 비밀번호는 <b>이 기기 안에서만</b> 쓰이고 인터넷·채팅 어디에도 보내지 않아요.</p>
+<div id="exists" class="warn" hidden>⚠ 이미 열쇠가 있어요. 새로 만들면 <b>예전 열쇠로 잠근 책은 다시 잠가야</b> 열려요. (그럴 땐 Claude에게 "새 열쇠로 다시 잠가줘"라고 하면 돼요)
+  <label style="display:block;margin-top:8px"><input type="checkbox" id="force" style="width:auto;margin:0 6px 0 0">새 열쇠로 바꿀게요</label></div>
+<form id="f" autocomplete="off">
+  <label>비밀번호 (10자 이상 추천, 숫자·글자 섞기)</label>
+  <input type="password" id="p1" autocomplete="new-password">
+  <label>비밀번호 한 번 더</label>
+  <input type="password" id="p2" autocomplete="new-password">
+  <div class="warn">비밀번호를 잊으면 열쇠를 새로 만들어야 해요. 휴대폰 메모 등 안전한 곳에 적어 두세요. Claude 채팅에는 절대 적지 마세요.</div>
+  <p class="msg" id="msg"></p>
+  <button id="go">열쇠 만들기</button>
+</form>
+<div id="done" hidden>
+  <div class="ok">✅ 열쇠를 만들었고, <b>이 기기는 바로 열려요.</b></div>
+  <ol>
+    <li>아래 <b>복사하기</b>를 누르세요. (비밀번호는 들어 있지 않은, 잠긴 열쇠 글자예요)</li>
+    <li>Claude 채팅에 붙여넣고 <b>"가족 책 열쇠야"</b>라고 보내 주세요.</li>
+  </ol>
+  <textarea id="out" readonly></textarea>
+  <p><button id="copy" type="button">복사하기</button> <span id="cmsg"></span></p>
+  <p><a href="./">← 우리 가족 책으로</a></p>
+</div>
+</main>
+<script src="lock.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+fetch('key.json', { cache: 'no-cache' }).then(r => { if (r.ok) $('exists').hidden = false; }).catch(() => {});
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const a = $('p1').value, b = $('p2').value;
+  if (!$('exists').hidden && !$('force').checked) return $('msg').textContent = '위의 "새 열쇠로 바꿀게요"를 체크해 주세요';
+  if (a.length < 8) return $('msg').textContent = '8자 이상으로 해 주세요';
+  if (a !== b) return $('msg').textContent = '두 비밀번호가 달라요';
+  $('go').disabled = true; $('msg').textContent = '만드는 중… (몇 초 걸려요)';
+  try {
+    const { keyFile, priv } = await FamilyLock.create(a);
+    await FamilyLock.remember(priv);
+    $('p1').value = $('p2').value = '';
+    $('out').value = 'DODAM-KEY ' + JSON.stringify(keyFile);
+    $('f').hidden = true; $('exists').hidden = true; $('done').hidden = false;
+  } catch (err) { $('msg').textContent = '만들 수 없어요: ' + err.message; $('go').disabled = false; }
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('out').value); $('cmsg').textContent = '복사됐어요!'; }
+  catch (e) { $('out').select(); document.execCommand('copy'); $('cmsg').textContent = '복사됐어요!'; }
+};
+</script>
+</body></html>

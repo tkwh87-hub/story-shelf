@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>우리 가족 책</title>
+<style>html,body{margin:0;height:100%;display:grid;place-items:center;background:#ffd9ef;font:28px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#4b2a63}</style>
+</head><body><div id="m">📖 책 펼치는 중…</div>
+<script src="lock.js"></script>
+<script>
+(async () => {
+  const id = new URLSearchParams(location.search).get('b') || '';
+  const priv = await FamilyLock.remembered();
+  if (!priv || !/^[a-z0-9-]+$/.test(id)) return location.replace('./');
+  try {
+    const r = await fetch('books/' + id + '.json', { cache: 'no-cache' });
+    if (!r.ok) throw 0;
+    const html = await FamilyLock.open(priv, await r.json());
+    document.open(); document.write(html); document.close();
+  } catch (e) { document.getElementById('m').innerHTML = '책을 열 수 없어요<br><a href="./">← 가족 책장</a>'; }
+})();
+</script>
+</body></html>

@@ -32,6 +32,7 @@ h1 span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
 const shelf=document.getElementById('shelf');
 shelf.innerHTML=BOOKS.map((b,i)=>`<a class="book" href="books/${b.id}/" style="--c1:${b.c1};--c2:${b.c2};--ink:${b.ink}">
  ${i===BOOKS.length-1?'<span class="new">새 책</span>':''}<div class="big">${b.big}</div><div><div class="t">${b.title}</div><div class="s">${b.sub}</div></div></a>`).join('')
+ +'<a class="book" href="family/" style="--c1:#ffb86b;--c2:#fff0c9;--ink:#7a4a1a"><div class="big">🔐</div><div><div class="t">우리 가족 책</div><div class="s">부모님 열쇠로 열어요</div></div></a>'
  +'<div class="soon">다음 동화가<br>곧 와요 ✨</div>';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>

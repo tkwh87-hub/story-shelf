@@ -1,6 +1,6 @@
 // 새 동화를 추가하면 VERSION 숫자를 올려주세요.
-const VERSION = 'shelf-v1';
-const CORE = ['./', 'index.html', 'books.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'books/letters/'];
+const VERSION = 'shelf-v2';
+const CORE = ['./', 'index.html', 'books.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'books/letters/', 'family/', 'family/lock.js', 'family/read.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

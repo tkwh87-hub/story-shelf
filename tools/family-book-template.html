@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>우리 가족 책</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<!-- 사진 캐릭터 동화 틀. 아래 BOOK 내용만 바꾸면 새 책. 그림은 img/ 폴더에 두면 잠글 때 자동으로 안에 들어가요. -->
+<script id="book" type="application/json">
+{
+  "title": "책 제목",
+  "pages": [
+    { "img": "img/1.png", "text": "첫 장 글", "bg": ["#ffd9ef", "#e6f3ff"], "fx": "hearts" }
+  ]
+}
+</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#4b2a63;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden;background:linear-gradient(var(--a,#ffd9ef),var(--b,#e6f3ff));transition:background 1s}
+.l{position:absolute;inset:-6%;transition:transform .4s ease-out;pointer-events:none}
+.l i{position:absolute;border-radius:50%;background:#fff;opacity:.45}
+.l2 i{opacity:.7}
+#hill{position:absolute;left:-10%;right:-10%;bottom:-40vh;height:62vh;border-radius:50%;background:#ffffff8c}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:calc(80px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom))}
+.page.in{animation:pin .8s cubic-bezier(.3,1.4,.5,1) both}.page.out{animation:pout .5s ease-in both;pointer-events:none}
+.page.in.back{animation-name:pinb}.page.out.back{animation-name:poutb}
+@keyframes pin{from{transform:translateX(60vw) scale(.6) rotate(8deg);opacity:0}}
+@keyframes pout{to{transform:translateX(-70vw) scale(.6) rotate(-10deg);opacity:0}}
+@keyframes pinb{from{transform:translateX(-60vw) scale(.6) rotate(-8deg);opacity:0}}
+@keyframes poutb{to{transform:translateX(70vw) scale(.6) rotate(10deg);opacity:0}}
+.hero{position:relative;height:min(52vh,68vw);aspect-ratio:1;transition:transform .35s ease-out}
+.hero img{width:100%;height:100%;object-fit:contain;animation:float 2.6s ease-in-out infinite;filter:drop-shadow(0 16px 10px #4b2a6333);cursor:pointer}
+.hero .sh{position:absolute;left:22%;right:22%;bottom:-2%;height:7%;border-radius:50%;background:#4b2a6326;animation:shd 2.6s ease-in-out infinite;z-index:-1}
+@keyframes float{50%{transform:translateY(-3.5%) rotate(1.5deg)}}
+@keyframes shd{50%{transform:scale(.8);opacity:.6}}
+.hero.jump img{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{0%{transform:scale(1.12,.88)}40%{transform:translateY(-14%) scale(.94,1.08) rotate(-5deg)}75%{transform:scale(1.06,.94)}100%{transform:none}}
+.txt{background:#fffe;border-radius:30px;padding:14px 30px;font-size:min(7vw,5.4vh,46px);line-height:1.3;text-align:center;box-shadow:0 8px 0 #0000000f;max-width:92vw}
+.title{font-size:min(11vw,8vh,72px);color:#fff;text-shadow:0 4px 0 #ff5fa2,0 9px 0 #c43c86,0 14px 22px #9a2d6c55;text-align:center;line-height:1.1}
+.btn{font:inherit;font-size:min(6vw,4.4vh,32px);border:0;border-radius:99px;padding:12px 32px;margin:6px;background:#ff5fa2;color:#fff;box-shadow:0 6px 0 #c43c86}
+.ui{position:absolute;z-index:9;width:70px;height:70px;border:0;border-radius:50%;background:#fff;box-shadow:0 5px 0 #0001;font-size:32px;display:grid;place-items:center;color:#4b2a63}
+.ui:active{transform:scale(.9)}
+#home{top:calc(14px + env(safe-area-inset-top));left:14px}#snd{top:calc(14px + env(safe-area-inset-top));right:14px}
+#snd.off{opacity:.45}
+#prev{bottom:calc(16px + env(safe-area-inset-bottom));left:14px}#next{bottom:calc(16px + env(safe-area-inset-bottom));right:14px;background:#ff5fa2;color:#fff}
+#dots{position:absolute;z-index:9;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;pointer-events:none}
+#dots b{width:12px;height:12px;border-radius:50%;background:#fff9}#dots b.on{background:#ff5fa2;transform:scale(1.3)}
+.p{position:absolute;z-index:8;pointer-events:none;font-size:34px;animation:pop 1s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) scale(.4) rotate(var(--r));opacity:0}}
+</style></head><body>
+<div id="app">
+  <div class="l l1" id="l1"></div><div class="l l2" id="l2"></div><div id="hill"></div>
+  <div id="stage"></div>
+  <button class="ui" id="home" aria-label="가족 책장">🏠</button>
+  <button class="ui" id="snd" aria-label="소리">🔊</button>
+  <button class="ui" id="prev" aria-label="앞 장">◀</button>
+  <button class="ui" id="next" aria-label="다음 장">▶</button>
+  <div id="dots"></div>
+</div>
+<script>
+const BOOK = JSON.parse(document.getElementById('book').textContent);
+const P = [{ cover: true, img: BOOK.pages[0].img, bg: BOOK.cover || ['#ffd9ef', '#fff0c9'] }, ...BOOK.pages, { end: true, bg: ['#fff0c9', '#ffd9ef'] }];
+const $ = id => document.getElementById(id), app = $('app'), stage = $('stage');
+const FX = { hearts: ['💗', '💖', '💕'], stars: ['⭐', '✨', '🌟'], bubbles: ['🫧', '💧', '🫧'], flowers: ['🌸', '🌼', '🌷'] };
+// 2.5D 배경 동그라미
+const dots = (n, s) => Array.from({ length: n }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 70}%;width:${s * (0.5 + Math.random())}vmin;height:${s * (0.5 + Math.random())}vmin"></i>`).join('');
+$('l1').innerHTML = dots(8, 6); $('l2').innerHTML = dots(5, 12);
+// 읽어주기
+let on = true, voice = null;
+const pickV = () => { try { const v = speechSynthesis.getVoices().filter(x => /^ko/i.test(x.lang)); voice = v.find(x => /yuna|sunhi|female|여|google/i.test(x.name)) || v[0] || null; } catch (e) {} };
+if ('speechSynthesis' in window) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
+const say = t => { if (!on || !t || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; if (voice) u.voice = voice; u.rate = .88; u.pitch = 1.3; speechSynthesis.speak(u); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+$('dots').innerHTML = P.map(() => '<b></b>').join('');
+let cur = -1, busy = false;
+function render(i, back) {
+  if (busy || i < 0 || i >= P.length || i === cur) return; busy = true; setTimeout(() => busy = false, 550);
+  const p = P[i], old = stage.firstElementChild; cur = i;
+  if (old) { old.className = 'page out' + (back ? ' back' : ''); setTimeout(() => old.remove(), 520); }
+  app.style.setProperty('--a', (p.bg || [])[0] || '#ffd9ef'); app.style.setProperty('--b', (p.bg || [])[1] || '#e6f3ff');
+  const d = document.createElement('div'); d.className = 'page in' + (back ? ' back' : '');
+  const hero = p.img ? `<div class="hero"><div class="sh"></div><img src="${p.img}" alt="" draggable="false"></div>` : '';
+  d.innerHTML = p.cover ? `<div class="title">${esc(BOOK.title)}</div>${hero}<button class="btn" data-go="1">읽기 시작 ▶</button>`
+    : p.end ? `<div class="title">끝! 🎉</div><div><button class="btn" data-go="0">처음부터</button><button class="btn" data-home style="background:#56c2ff;box-shadow:0 6px 0 #2f8fd0">가족 책장</button></div>`
+    : `${hero}<div class="txt">${esc(p.text)}</div>`;
+  stage.appendChild(d);
+  [...$('dots').children].forEach((b, k) => b.classList.toggle('on', k === i));
+  $('prev').style.visibility = i ? 'visible' : 'hidden'; $('next').style.visibility = i < P.length - 1 ? 'visible' : 'hidden';
+  say(p.cover ? BOOK.title : p.end ? '끝! 재미있었지?' : p.text);
+}
+function burst(x, y, kind) {
+  const em = FX[kind] || FX.hearts;
+  for (let k = 0; k < 9; k++) { const s = document.createElement('div'); s.className = 'p'; s.textContent = em[k % em.length];
+    s.style.left = x - 17 + 'px'; s.style.top = y - 17 + 'px'; const a = Math.random() * 6.28, r = 90 + Math.random() * 110;
+    s.style.setProperty('--x', Math.cos(a) * r + 'px'); s.style.setProperty('--y', Math.sin(a) * r - 40 + 'px'); s.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+    app.appendChild(s); setTimeout(() => s.remove(), 1000); }
+}
+const goHome = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); location.href = './'; };
+let sx = null, sy = 0;
+app.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+app.addEventListener('pointerup', e => {
+  if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return render(cur + (dx < 0 ? 1 : -1), dx > 0);
+  const t = e.target;
+  if (t.closest('#home') || t.closest('[data-home]')) return goHome();
+  if (t.id === 'snd') { on = !on; t.classList.toggle('off', !on); t.textContent = on ? '🔊' : '🔈'; if (!on) speechSynthesis.cancel(); return; }
+  if (t.id === 'prev') return render(cur - 1, true);
+  if (t.id === 'next') return render(cur + 1);
+  const g = t.closest('[data-go]'); if (g) return render(+g.dataset.go, +g.dataset.go < cur);
+  if (t.tagName === 'IMG') { const h = t.parentNode; h.classList.remove('jump'); void h.offsetWidth; h.classList.add('jump'); burst(e.clientX, e.clientY, P[cur].fx); say(P[cur].text || BOOK.title); return; }
+  burst(e.clientX, e.clientY, P[cur].fx);
+});
+// 기울이면/움직이면 배경이 따라 움직이는 2.5D 느낌
+const tilt = (x, y) => { $('l1').style.transform = `translate(${x * 12}px,${y * 8}px)`; $('l2').style.transform = `translate(${x * 28}px,${y * 18}px)`; const h = stage.querySelector('.page.in .hero'); if (h) h.style.transform = `translate(${-x * 10}px,${-y * 6}px)`; };
+addEventListener('deviceorientation', e => { if (e.gamma != null) tilt(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 40) / 30))); });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') render(cur + 1); if (e.key === 'ArrowLeft') render(cur - 1, true); });
+render(0);
+</script>
+</body></html>
