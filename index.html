@@ -26,35 +26,45 @@ h1 span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
 .book .s{font-size:clamp(12px,min(3vw,2.4vh),20px);text-align:center;opacity:.8;margin-top:2px}
 .book .lk{position:absolute;top:6%;right:6%;font-size:clamp(13px,min(3.4vw,2.8vh),24px);opacity:.85}
 .book.empty{opacity:.6}
+.add{display:block;margin:22px auto 0;font:inherit;font-size:clamp(18px,2.6vw,24px);border:0;border-radius:99px;padding:10px 28px;background:#fff;color:#ff5fa2;box-shadow:0 5px 0 #0001}
 .hint{text-align:center;margin:22px 0 0;font-size:clamp(14px,2.2vw,20px);color:#a37fbf}
 </style></head><body>
 <h1><span>📚</span> 동화책장</h1>
 <div class="shelf" id="shelf"></div>
+<button class="add" id="addBtn">➕ 동화 추가</button>
 <p class="hint" id="hint" hidden>🔒 책장은 부모님 열쇠로 한 번 열면 이 기기에서 계속 열려요</p>
 <script src="topics.js"></script>
 <script src="family/lock.js"></script>
+<script src="mybooks.js"></script>
 <script>
-// 첫 화면: 주제별 잠금 책장 (한 줄에 3개). 책 목록은 잠긴 family/shelf.json 안에만 있어요.
+// 첫 화면: 주제별 책장 (한 줄에 3개). 잠금 책 목록은 잠긴 family/shelf.json 안에만 있고,
+// '동화 추가'로 넣은 책은 이 기기(mybooks.js)에만 있어요. 둘 다 주제 칸 숫자에 더해져요.
 const shelf = document.getElementById('shelf');
-const card = (t, n) => `<a class="book${n === 0 ? ' empty' : ''}" href="family/?t=${t.id}" style="--c1:${t.c1};--c2:${t.c2};--ink:${t.ink}">
-  <span class="lk">${n == null ? '🔒' : ''}</span><div class="big">${t.big}</div><div><div class="t">${t.name}</div><div class="s">${n == null ? '' : n ? n + '권' : '곧 와요'}</div></div></a>`;
-function draw(counts) {
+const card = (t, n, locked) => `<a class="book${n === 0 && !locked ? ' empty' : ''}" href="family/?t=${t.id}" style="--c1:${t.c1};--c2:${t.c2};--ink:${t.ink}">
+  <span class="lk">${locked ? '🔒' : ''}</span><div class="big">${t.big}</div><div><div class="t">${t.name}</div><div class="s">${n ? n + '권' : locked ? '' : '곧 와요'}</div></div></a>`;
+function draw(counts, locked) {
   const list = TOPICS.slice();
-  if (counts && counts.etc) list.push(TOPIC_ETC);
-  shelf.innerHTML = list.map(t => card(t, counts ? (counts[t.id] || 0) : null)).join('');
-  document.getElementById('hint').hidden = !!counts;
+  if (counts.etc) list.push(TOPIC_ETC);
+  shelf.innerHTML = list.map(t => card(t, counts[t.id] || 0, locked)).join('');
+  document.getElementById('hint').hidden = !locked;
 }
-draw(null);
-(async () => {
+async function refresh() {
+  const ids = new Set(TOPICS.map(t => t.id)), counts = {};
+  const put = b => { const k = ids.has(b.topic) ? b.topic : 'etc'; counts[k] = (counts[k] || 0) + 1; };
+  (await MyBooks.list()).forEach(put);
+  let locked = true;
   try {
-    const priv = await FamilyLock.remembered(); if (!priv) return;
-    const r = await fetch('family/shelf.json', { cache: 'no-cache' }); if (!r.ok) return;
-    const books = JSON.parse(await FamilyLock.open(priv, await r.json()));
-    const ids = new Set(TOPICS.map(t => t.id)), counts = {};
-    books.forEach(b => { const k = ids.has(b.topic) ? b.topic : 'etc'; counts[k] = (counts[k] || 0) + 1; });
-    draw(counts);
+    const priv = await FamilyLock.remembered();
+    if (priv) {
+      const r = await fetch('family/shelf.json', { cache: 'no-cache' });
+      if (r.ok) { JSON.parse(await FamilyLock.open(priv, await r.json())).forEach(put); locked = false; }
+    }
   } catch (e) {}
-})();
+  draw(counts, locked);
+}
+draw({}, true);
+refresh();
+document.getElementById('addBtn').onclick = () => MyBooks.openAdd(null, refresh);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body></html>

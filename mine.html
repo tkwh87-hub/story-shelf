@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>동화책장</title>
+<style>html,body{margin:0;height:100%;display:grid;place-items:center;background:#ffd9ef;font:28px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#4b2a63;text-align:center}</style>
+</head><body><div id="m">📖 책 펼치는 중…</div>
+<script src="mybooks.js"></script>
+<script>
+// 이 기기에 넣은 동화 열기 (mybooks.js 참고)
+(async () => {
+  const id = new URLSearchParams(location.search).get('id') || '';
+  try {
+    const b = /^\d+$/.test(id) && await MyBooks.get(id);
+    if (!b) throw 0;
+    document.open(); document.write(b.html); document.close();
+  } catch (e) { document.getElementById('m').innerHTML = '책을 찾을 수 없어요<br><a href="./">← 책장으로</a>'; }
+})();
+</script>
+</body></html>
