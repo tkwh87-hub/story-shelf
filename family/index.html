@@ -23,6 +23,7 @@ h1{margin:8px 64px 24px;word-break:keep-all;text-align:center;font-weight:400;fo
 .book .big{white-space:nowrap;font-size:clamp(28px,min(9vw,8vh),76px);line-height:1;text-align:center;color:#fff;text-shadow:0 4px 0 #0002;margin-top:4%}
 .book .t{font-size:clamp(14px,min(4vw,3.4vh),30px);line-height:1.15;text-align:center;word-break:keep-all}
 .book .s{font-size:clamp(11px,min(2.8vw,2.4vh),20px);text-align:center;opacity:.8;margin-top:2px}
+.add{display:block;margin:22px auto 0;font:inherit;font-size:22px;border:0;border-radius:99px;padding:10px 28px;background:#fff;color:#ff5fa2;box-shadow:0 5px 0 #0001}
 .box{max-width:520px;margin:6vh auto 0;background:#fffc;border-radius:28px;padding:28px;text-align:center;font-size:22px;line-height:1.5;box-shadow:0 10px 30px #4b2a6322}
 .box input[type=password]{width:100%;font:inherit;font-size:24px;padding:14px 18px;border:3px solid #ffc2df;border-radius:16px;margin:14px 0 8px;text-align:center;user-select:text;-webkit-user-select:text}
 .box label{font-size:18px;display:block;margin:6px 0 14px}
@@ -45,9 +46,12 @@ h1{margin:8px 64px 24px;word-break:keep-all;text-align:center;font-weight:400;fo
   <button class="btn" id="go">열기</button>
 </form>
 <div id="empty" class="box" hidden>아직 이 책장엔 책이 없어요.<br>곧 만들어 올게요 ✨</div>
-<div class="shelf" id="shelf"></div>
+<div class="shelf" id="mine"></div>
+<div class="shelf" id="shelf" style="margin-top:clamp(10px,2.6vw,28px)"></div>
+<button class="add" id="addBtn">➕ 이 책장에 동화 추가</button>
 <script src="../topics.js"></script>
 <script src="lock.js"></script>
+<script src="../mybooks.js"></script>
 <script>
 // 주제 책장: ?t=<주제id>. 동화 속 🏠(./)로 돌아오면 마지막 주제로, 없으면 첫 화면으로.
 const T = new URLSearchParams(location.search).get('t') || sessionStorage.getItem('topic');
@@ -58,7 +62,14 @@ const inTopic = b => TOPIC.id === 'etc' ? !TOPICS.some(x => x.id === b.topic) : 
 const $ = id => document.getElementById(id);
 const show = id => ['wait', 'setup', 'login', 'empty'].forEach(k => $(k).hidden = k !== id);
 const get = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); };
-let keyFile = null;
+let keyFile = null, mineCount = 0;
+// 이 기기에 넣은 책 (잠금 없이 보여요)
+async function showMine() {
+  const list = (await MyBooks.list()).filter(inTopic);
+  mineCount = list.length;
+  $('mine').innerHTML = list.map(b => MyBooks.card(b, '../')).join('');
+  if (mineCount && !$('empty').hidden) $('empty').hidden = true;
+}
 
 async function showShelf(priv) {
   const box = await get('shelf.json');
@@ -66,7 +77,7 @@ async function showShelf(priv) {
   let list; try { list = JSON.parse(await FamilyLock.open(priv, box)); } catch (e) { return false; }
   list = list.filter(inTopic);
   show(null); $('lockBtn').hidden = false;
-  if (!list.length) show('empty');
+  if (!list.length && !mineCount) show('empty');
   $('shelf').innerHTML = list.map(b => `<a class="book" href="read.html?b=${encodeURIComponent(b.id)}" style="--c1:${b.c1};--c2:${b.c2};--ink:${b.ink}">
     <div class="big">${b.big}</div><div><div class="t">${b.title}</div><div class="s">${b.sub || ''}</div></div></a>`).join('');
   return true;
@@ -94,7 +105,11 @@ const lb = $('lockBtn'), bar = lb.querySelector('i');
 const tick = () => { const p = Math.min(1, (Date.now() - t0) / 2000); bar.style.width = p * 100 + '%'; if (p >= 1) { FamilyLock.forget().then(() => location.reload()); return; } raf = requestAnimationFrame(tick); };
 lb.addEventListener('pointerdown', () => { t0 = Date.now(); raf = requestAnimationFrame(tick); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => lb.addEventListener(ev, () => { cancelAnimationFrame(raf); bar.style.width = 0; }));
-if (TOPIC) start();
+if (TOPIC) {
+  showMine().then(start);
+  MyBooks.bindDelete($('mine'), showMine);
+  $('addBtn').onclick = () => MyBooks.openAdd(TOPIC.id, showMine);
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' });
 </script>
 </body></html>
